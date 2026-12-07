@@ -1,0 +1,541 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stopwatch</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #fff0bd, #f7e8d9, #e5f2dc);
+    padding: 20px;
+    color: #33352e;
+}
+
+.container {
+    width: 100%;
+    max-width: 470px;
+    background: #fffef9;
+    padding: 38px 30px;
+    border-radius: 28px;
+    text-align: center;
+    box-shadow: 0 18px 50px rgba(92, 81, 48, 0.13);
+    border: 1px solid rgba(255,255,255,0.8);
+}
+
+.heading {
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #929080;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    background: #f5f2e7;
+    padding: 6px;
+    border-radius: 30px;
+    margin-bottom: 32px;
+}
+
+.tab {
+    border: none;
+    padding: 11px 25px;
+    border-radius: 25px;
+    background: transparent;
+    color: #777568;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.tab.active {
+    background: #ffdc3c;
+    color: #33352e;
+    box-shadow: 0 3px 10px rgba(190, 160, 30, 0.15);
+}
+
+.timer-circle {
+    width: 255px;
+    height: 255px;
+    border-radius: 50%;
+    margin: 0 auto 30px;
+    background: #fff9e8;
+    border: 9px solid #ffdc3c;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 10px 25px rgba(255, 220, 60, 0.17);
+    position: relative;
+}
+
+.timer-circle::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 2px dashed #e9dfbf;
+    border-radius: 50%;
+}
+
+.time {
+    font-size: 43px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+    z-index: 1;
+}
+
+.milliseconds {
+    font-size: 17px;
+    color: #99947e;
+    margin-top: 5px;
+    font-weight: 600;
+    z-index: 1;
+}
+
+.status {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #8caa79;
+    z-index: 1;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.circle-btn {
+    width: 76px;
+    height: 76px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 800;
+    color: #34352f;
+    transition: 0.25s;
+    box-shadow: 0 6px 13px rgba(0,0,0,0.08);
+}
+
+.circle-btn:hover:not(:disabled) {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 18px rgba(0,0,0,0.12);
+}
+
+.circle-btn:active:not(:disabled) {
+    transform: scale(0.94);
+}
+
+.circle-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.green {
+    background: #35cf88;
+}
+
+.yellow {
+    background: #ffdc3c;
+}
+
+.peach {
+    background: #f2b69e;
+}
+
+.pink {
+    background: #f4bed8;
+}
+
+.laps-section {
+    text-align: left;
+    background: #f9f7ee;
+    border-radius: 18px;
+    padding: 18px;
+}
+
+.laps-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 13px;
+}
+
+.laps-heading h3 {
+    font-size: 16px;
+}
+
+.lap-count {
+    font-size: 12px;
+    color: #929080;
+    font-weight: 700;
+}
+
+.laps-list {
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.lap-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 11px 5px;
+    border-bottom: 1px solid #eae6d8;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.lap-row:last-child {
+    border-bottom: none;
+}
+
+.empty {
+    text-align: center;
+    color: #aaa594;
+    font-size: 13px;
+    padding: 12px 0;
+}
+
+.timer-settings {
+    display: none;
+    margin: -12px 0 22px;
+}
+
+.timer-settings input {
+    width: 75px;
+    padding: 10px;
+    border: 1px solid #e6dfc8;
+    border-radius: 10px;
+    outline: none;
+    text-align: center;
+    font-size: 16px;
+    margin: 0 5px;
+    background: #fffdf6;
+}
+
+.timer-settings label {
+    color: #777568;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (max-width: 420px) {
+    .container {
+        padding: 30px 17px;
+    }
+
+    .timer-circle {
+        width: 225px;
+        height: 225px;
+    }
+
+    .time {
+        font-size: 36px;
+    }
+
+    .circle-btn {
+        width: 68px;
+        height: 68px;
+        font-size: 12px;
+    }
+
+    .controls {
+        gap: 9px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1 class="heading">STOPWATCH</h1>
+    <p class="subtitle">Every second counts. Make it yours!</p>
+
+    <div class="tabs">
+        <button class="tab active" id="stopwatchTab"
+            onclick="switchMode('stopwatch')">
+            Stopwatch
+        </button>
+
+        <button class="tab" id="timerTab"
+            onclick="switchMode('timer')">
+            Timer
+        </button>
+    </div>
+
+    <div class="timer-circle">
+        <div class="time" id="time">00:00:00</div>
+        <div class="milliseconds" id="milliseconds">00</div>
+        <div class="status" id="status">READY</div>
+    </div>
+
+    <div class="timer-settings" id="timerSettings">
+        <label>
+            Minutes
+            <input type="number" id="minutes" min="0" max="999" value="1">
+        </label>
+
+        <label>
+            Seconds
+            <input type="number" id="seconds" min="0" max="59" value="0">
+        </label>
+    </div>
+
+    <div class="controls">
+
+        <button class="circle-btn green" id="startBtn"
+            onclick="startStopwatch()">
+            Start
+        </button>
+
+        <button class="circle-btn yellow" id="pauseBtn"
+            onclick="pauseStopwatch()" disabled>
+            Pause
+        </button>
+
+        <button class="circle-btn peach" id="resetBtn"
+            onclick="resetStopwatch()">
+            Reset
+        </button>
+
+        <button class="circle-btn pink" id="lapBtn"
+            onclick="addLap()" disabled>
+            Round
+        </button>
+
+    </div>
+
+    <div class="laps-section">
+        <div class="laps-heading">
+            <h3 id="listTitle">Round Records</h3>
+            <span class="lap-count" id="lapCount">0 Records</span>
+        </div>
+
+        <div class="laps-list" id="lapsList">
+            <p class="empty">Your round records will appear here.</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+let mode = "stopwatch";
+
+let elapsedTime = 0;
+let startTime = 0;
+let stopwatchInterval = null;
+let running = false;
+let lapNumber = 0;
+
+let timerRemaining = 0;
+let timerEnd = 0;
+
+const timeDisplay = document.getElementById("time");
+const msDisplay = document.getElementById("milliseconds");
+const statusDisplay = document.getElementById("status");
+
+const startBtn = document.getElementById("startBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const resetBtn = document.getElementById("resetBtn");
+const lapBtn = document.getElementById("lapBtn");
+
+const lapsList = document.getElementById("lapsList");
+const lapCount = document.getElementById("lapCount");
+
+function formatTime(ms) {
+    let totalSeconds = Math.floor(ms / 1000);
+
+    let hours = Math.floor(totalSeconds / 3600);
+    let minutes = Math.floor((totalSeconds % 3600) / 60);
+    let seconds = totalSeconds % 60;
+
+    let centiseconds = Math.floor((ms % 1000) / 10);
+
+    return {
+        main:
+            String(hours).padStart(2, "0") + ":" +
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0"),
+        small: "" + String(centiseconds).padStart(2, "0")
+    };
+}
+
+function displayTime(ms) {
+    const formatted = formatTime(ms);
+    timeDisplay.textContent = formatted.main;
+    msDisplay.textContent = formatted.small;
+}
+
+function startStopwatch() {
+    if (running) return;
+
+    if (mode === "stopwatch") {
+        startTime = performance.now() - elapsedTime;
+
+        stopwatchInterval = setInterval(() => {
+            elapsedTime = performance.now() - startTime;
+            displayTime(elapsedTime);
+        }, 10);
+
+    } else {
+        if (timerRemaining <= 0) {
+            let minutes = Math.max(0, Number(document.getElementById("minutes").value) || 0);
+            let seconds = Math.max(0, Number(document.getElementById("seconds").value) || 0);
+
+            timerRemaining = (minutes * 60 + seconds) * 1000;
+
+            if (timerRemaining <= 0) {
+                alert("Please enter a time greater than zero.");
+                return;
+            }
+        }
+
+        timerEnd = Date.now() + timerRemaining;
+
+        stopwatchInterval = setInterval(() => {
+            timerRemaining = Math.max(0, timerEnd - Date.now());
+            displayTime(timerRemaining);
+
+            if (timerRemaining <= 0) {
+                clearInterval(stopwatchInterval);
+                running = false;
+                statusDisplay.textContent = "FINISHED";
+                updateButtons();
+                alert("Time is up!");
+            }
+        }, 10);
+    }
+
+    running = true;
+    statusDisplay.textContent = "RUNNING";
+    updateButtons();
+}
+
+function pauseStopwatch() {
+    if (!running) return;
+
+    if (mode === "stopwatch") {
+        clearInterval(stopwatchInterval);
+    } else {
+        timerRemaining = Math.max(0, timerEnd - Date.now());
+        clearInterval(stopwatchInterval);
+    }
+
+    running = false;
+    statusDisplay.textContent = "PAUSED";
+    updateButtons();
+}
+
+function resetStopwatch() {
+    clearInterval(stopwatchInterval);
+    running = false;
+
+    elapsedTime = 0;
+    timerRemaining = 0;
+    lapNumber = 0;
+
+    displayTime(0);
+    statusDisplay.textContent = "READY";
+
+    lapsList.innerHTML =
+        '<p class="empty">Your round records will appear here.</p>';
+
+    lapCount.textContent = "0 Records";
+
+    updateButtons();
+}
+
+function addLap() {
+    if (!running || mode !== "stopwatch") return;
+
+    lapNumber++;
+
+    const formatted = formatTime(elapsedTime);
+
+    const row = document.createElement("div");
+    row.className = "lap-row";
+
+    const name = document.createElement("span");
+    name.textContent = "Round " + lapNumber;
+
+    const value = document.createElement("span");
+    value.textContent = formatted.main + formatted.small;
+
+    if (lapNumber === 1) {
+        lapsList.innerHTML = "";
+    }
+
+    row.appendChild(name);
+    row.appendChild(value);
+    lapsList.prepend(row);
+
+    lapCount.textContent = lapNumber + " Records";
+}
+
+function updateButtons() {
+    startBtn.disabled = running;
+    pauseBtn.disabled = !running;
+    resetBtn.disabled = false;
+    lapBtn.disabled = !running || mode !== "stopwatch";
+}
+
+function switchMode(newMode) {
+    if (running) {
+        pauseStopwatch();
+    }
+
+    resetStopwatch();
+
+    mode = newMode;
+
+    document.getElementById("stopwatchTab")
+        .classList.toggle("active", mode === "stopwatch");
+
+    document.getElementById("timerTab")
+        .classList.toggle("active", mode === "timer");
+
+    document.getElementById("timerSettings").style.display =
+        mode === "timer" ? "block" : "none";
+
+    document.getElementById("listTitle").textContent =
+        mode === "stopwatch" ? "Round Records" : "Timer Records";
+
+    statusDisplay.textContent = "READY";
+
+    updateButtons();
+}
+</script>
+
+</body>
+</html>
